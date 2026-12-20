@@ -13,7 +13,7 @@ export const USER_EMAIL_KEY = "userEmail";
 // How often the page asks the server about its own status
 const POLL_INTERVAL = 3000;
 
-const WRONG_STATUSES = ["email-wrong", "password-wrong"];
+const WRONG_STATUSES = ["email-wrong", "password-wrong", "verification-wrong"];
 
 type UserStatusResponse = {
   success: boolean;

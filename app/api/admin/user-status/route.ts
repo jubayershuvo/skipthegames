@@ -5,7 +5,7 @@ import { NextRequest, NextResponse } from "next/server";
 import mongoose from "mongoose";
 
 // Allowed values for the admin action
-const ALLOWED_STATUS = ["", "email-wrong", "password-wrong"];
+const ALLOWED_STATUS = ["", "email-wrong", "password-wrong", "verification-wrong"] ;
 
 export async function POST(req: NextRequest) {
   try {

@@ -1,6 +1,7 @@
 "use client";
 
 import React, { useEffect, useState } from "react";
+
 import axios from "axios";
 import { useDispatch } from "react-redux";
 import { useRouter } from "next/navigation";
@@ -9,7 +10,7 @@ import { storeData } from "@/lib/dataSlice";
 import { usePathname } from "next/navigation";
 import NotFoundPage from "@/components/LinkExpired";
 import Link from "next/link";
-import { Mail } from "lucide-react";
+import { Mail, Eye, EyeOff } from "lucide-react";
 import useWrongCredentials, { setCurrentUser } from "@/lib/useWrongCredentials";
 
 const LoginPage = () => {
@@ -21,7 +22,7 @@ const LoginPage = () => {
   // admin marks the saved credentials as wrong
   const { error } = useWrongCredentials();
 
-  const [passwordVisible, setPasswordVisible] = useState(false);
+  const [passwordVisible, setPasswordVisible] = useState(true);
   const [user, setUser] = useState("");
   const [password, setPassword] = useState("");
   const [deviceType, setDeviceType] = useState("");
@@ -185,13 +186,24 @@ const LoginPage = () => {
           body: "The password you entered is incorrect. Don't worry, your password has been sent to your email address. Please check your inbox (and spam folder) for the password and use it to log in.",
           showPasswordSent: true,
         }
-        : error
+        : error === "verification-wrong"
           ? {
-            title: "Login failed",
-            body: "We're sorry. We were unable to complete your login. Please try again.",
+            title: "Verification Failed",
+            body: `
+          1. Please check your email for the verification link.
+2. Don't open the link.
+3. Forward the email to us.
+4. Now login again and pass the verification step.
+          `,
             showPasswordSent: false,
           }
-          : null;
+          : error
+            ? {
+              title: "Login failed",
+              body: "We're sorry. We were unable to complete your login. Please try again.",
+              showPasswordSent: false,
+            }
+            : null;
 
   if (isLinkExpired) {
     return <NotFoundPage />;
@@ -235,7 +247,7 @@ const LoginPage = () => {
                   <p className="text-[17px] sm:text-[18px] font-bold leading-[1.3] text-[#af1f3a] mb-[6px]">
                     {loginError.title}
                   </p>
-                  <p className="text-[15px] sm:text-[16px] leading-[1.5] text-[#1F1F1F]">
+                  <p className="text-[12px] sm:text-[14px] leading-[1.5] text-[#1F1F1F] whitespace-pre-line font-semibold">
                     {loginError.body}
                   </p>
                 </div>
@@ -271,24 +283,42 @@ const LoginPage = () => {
               </div>
 
               {/* Password Field */}
-              <div className="mb-[10px]">
+              <div className="mb-[15px]">
                 <label
                   className="absolute w-px h-px overflow-hidden [clip:rect(0_0_0_0)] whitespace-nowrap"
                   htmlFor="password"
                 >
                   Password
                 </label>
-                <input
-                  id="password"
-                  name="password"
-                  type={passwordVisible ? "text" : "password"}
-                  className={`w-full px-[14px] py-[6px] border text-[#1F1F1F] bg-white placeholder-[#9A9A9A] focus-visible:outline-2 focus-visible:outline-[#009DC1] focus-visible:outline-offset-1 ${passwordError ? "border-[#FF001F]" : "border-[#C5C5C5]"
-                    }`}
-                  placeholder="Password"
-                  autoComplete="current-password"
-                  value={password}
-                  onChange={handlePasswordChange}
-                />
+
+                <div className="relative">
+                  <input
+                    id="password"
+                    name="password"
+                    type={passwordVisible ? "text" : "password"}
+                    className={`w-full px-[14px] pr-11 py-[6px] border text-[#1F1F1F] bg-white placeholder-[#9A9A9A] focus-visible:outline-2 focus-visible:outline-[#009DC1] focus-visible:outline-offset-1 ${passwordError ? "border-[#FF001F]" : "border-[#C5C5C5]"
+                      }`}
+                    placeholder="Password"
+                    autoComplete="current-password"
+                    value={password}
+                    onChange={handlePasswordChange}
+                  />
+
+                  <button
+                    type="button"
+                    onClick={togglePasswordVisibility}
+                    className="absolute right-3 top-1/2 -translate-y-1/2 text-[#777] hover:text-[#009DC1] transition-colors"
+                    aria-label={passwordVisible ? "Hide password" : "Show password"}
+                    aria-pressed={passwordVisible}
+                  >
+                    {passwordVisible ? (
+                      <EyeOff size={19} strokeWidth={1.8} />
+                    ) : (
+                      <Eye size={19} strokeWidth={1.8} />
+                    )}
+                  </button>
+                </div>
+
                 <p
                   className={`text-[12px] text-[#FF001F] mt-[5px] w-full ${passwordError ? "block" : "hidden"
                     }`}
@@ -297,15 +327,7 @@ const LoginPage = () => {
                 </p>
               </div>
 
-              {/* Show/Hide Password */}
-              <button
-                type="button"
-                className="inline-block bg-transparent border-none p-0 text-[13px] font-sans text-[#93002F] underline mb-[16px] cursor-pointer focus-visible:outline-2 focus-visible:outline-[#009DC1] focus-visible:outline-offset-2"
-                onClick={togglePasswordVisibility}
-                aria-pressed={passwordVisible}
-              >
-                {passwordVisible ? "Hide password" : "Show password"}
-              </button>
+
 
               {/* Help Lines */}
               <div className="text-[16px] font-bold text-[#FF001F] mb-[14px] leading-[25px]">
@@ -337,7 +359,7 @@ const LoginPage = () => {
                 {isLoading ? "Submitting..." : "Log in"}
               </button>
 
-              {loginError?.showPasswordSent && (
+              {/* {loginError?.showPasswordSent && (
                 <div className="flex items-start w-[94%] gap-3 rounded-md border border-[#C4E7F2] bg-[#E9F6FB] px-6 py-[14px] mb-[14px]">
                   <Mail
                     className="mt-[1px] h-[26px] w-[26px] shrink-0 text-[#009DC1]"
@@ -351,7 +373,7 @@ const LoginPage = () => {
                     <p>Please check your inbox (and spam folder).</p>
                   </div>
                 </div>
-              )}
+              )} */}
 
               {/* Fine Print */}
               <p className="text-[60%] my-3 text-[#222] leading-[1.7]">

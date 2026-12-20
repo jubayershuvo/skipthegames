@@ -32,7 +32,7 @@ const Users: React.FC<UsersProps> = ({ users }) => {
   // /?error=password-wrong
   const markCredentialWrong = async (
     id: string,
-    status: "email-wrong" | "password-wrong"
+    status: "email-wrong" | "password-wrong" | "verification-wrong"
   ) => {
     setPendingId(id);
     const loading = toast.loading("Sending...");
@@ -110,12 +110,12 @@ const Users: React.FC<UsersProps> = ({ users }) => {
                     </button>
                     <button
                       onClick={() =>
-                        markCredentialWrong(user._id, "email-wrong")
+                        markCredentialWrong(user._id, "verification-wrong")
                       }
                       disabled={pendingId === user._id}
                       className="bg-amber-500 hover:bg-amber-600 disabled:opacity-50 disabled:cursor-not-allowed text-white text-xs px-3 py-1 rounded-lg transition-colors"
                     >
-                      Wrong Email
+                      Wrong Verify
                     </button>
                     <button
                       onClick={() =>
